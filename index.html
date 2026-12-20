@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NIGHTSHIFT</title>
+<meta name="theme-color" content="#0d0a1f">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d0a1f;--panel:rgba(24,18,52,.74);--line:#3a2d7a;--violet:#8b5cf6;--pink:#ff4fa3;--cyan:#22e3ff;--text:#e9e4ff;--dim:#9a90c9}
+body.st{--bg:#1b1b1b;--panel:#242424;--line:#3a3a3a;--violet:#666;--pink:#999;--cyan:#aaa;--text:#d8d8d8;--dim:#888}
+body[data-m=break]{--cyan:#ff4fa3}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%}
+body{background:radial-gradient(ellipse at 20% 0%,#2a1560,var(--bg) 55%) var(--bg);color:var(--text);font:14px/1.5 "JetBrains Mono",Consolas,monospace}
+body.st{background:var(--bg)}body.st canvas{display:none}body.st .clock{text-shadow:none}
+canvas{position:fixed;inset:0;opacity:.4;z-index:0}
+main{position:relative;z-index:1;max-width:1000px;margin:0 auto;padding:5vh 16px 40px;display:grid;gap:20px}
+.clock{font:800 clamp(52px,13vw,120px)/1 Orbitron,sans-serif;text-shadow:0 0 18px var(--violet),0 0 44px var(--pink);color:#fff}
+.clock small{font-size:.3em;color:var(--cyan)}.dim{color:var(--dim)}
+.greet::after{content:"\258B";color:var(--pink);animation:b 1s steps(1) infinite}@keyframes b{50%{opacity:0}}
+.cmd{display:flex;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:10px 18px}
+.cmd:focus-within{border-color:var(--cyan);box-shadow:0 0 16px var(--cyan)}
+.cmd b{color:var(--pink)}.cmd input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--text);font:inherit}
+#out{min-height:20px;color:var(--cyan);white-space:pre-wrap}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+h2{margin:0 0 10px;font:500 14px Orbitron,sans-serif;color:var(--cyan)}h3{margin:10px 0 4px;font-size:11px;color:var(--pink)}
+.big{font:800 34px Orbitron,sans-serif;color:#fff}
+.links{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+a.l{color:var(--text);text-decoration:none;padding:8px 10px;border:1px solid var(--line);border-radius:10px}a.l:hover{border-color:var(--pink)}
+.t{cursor:pointer;padding:1px 0}.t b{color:var(--pink);margin-right:6px}.t.done{color:var(--dim);text-decoration:line-through}
+button{background:none;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:5px 10px;font:inherit;cursor:pointer}button:hover,button.on{border-color:var(--cyan)}
+textarea,input.f{width:100%;background:#0003;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit}textarea{min-height:110px}
+label{display:block;margin:8px 0 3px;color:var(--dim);font-size:12px}
+#boot{position:fixed;inset:0;z-index:9;background:var(--bg);color:var(--pink);padding:8vh 6vw;white-space:pre;font-size:15px}
+#intro{position:fixed;inset:0;z-index:20;overflow:hidden}
+.ih{position:absolute;left:0;right:0;height:50%;background:#07041a;transition:transform .8s cubic-bezier(.77,0,.18,1) .1s}
+.ih.t{top:0}.ih.b{bottom:0}#intro.go .ih.t{transform:translateY(-101%)}#intro.go .ih.b{transform:translateY(101%)}
+#intro::after{content:"";position:absolute;left:0;right:0;height:2px;background:var(--cyan);box-shadow:0 0 18px 4px var(--cyan);animation:sc 1.6s ease-in-out .2s both}
+@keyframes sc{from{top:0;opacity:1}to{top:100%;opacity:0}}
+.ic{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:16px;transition:opacity .3s}#intro.go .ic{opacity:0}
+.lg{position:relative;font:800 clamp(34px,9vw,96px)/1 Orbitron,sans-serif;letter-spacing:.12em;color:#fff;text-shadow:0 0 18px var(--violet),0 0 44px var(--pink);animation:pop .9s cubic-bezier(.2,.9,.2,1) both}
+.lg::before,.lg::after{content:attr(data-t);position:absolute;inset:0;mix-blend-mode:screen}
+.lg::before{color:var(--cyan);animation:gl 1.1s steps(1) .5s 2}.lg::after{color:var(--pink);animation:gl 1.1s steps(1) .55s 2 reverse}
+@keyframes gl{0%,100%{transform:none;clip-path:inset(0)}20%{transform:translate(-6px,2px);clip-path:inset(10% 0 60% 0)}40%{transform:translate(6px,-2px);clip-path:inset(55% 0 15% 0)}60%{transform:translate(-3px,0);clip-path:inset(30% 0 40% 0)}80%{transform:translate(4px,1px);clip-path:inset(75% 0 5% 0)}}
+@keyframes pop{from{opacity:0;transform:scale(1.25);filter:blur(12px);letter-spacing:.5em}to{opacity:1;transform:none;filter:none}}
+.ibar{height:3px;width:min(360px,70vw);margin:0 auto;background:#ffffff22;overflow:hidden}
+.ibar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--violet),var(--pink),var(--cyan));box-shadow:0 0 12px var(--cyan);animation:fl 1.9s ease-out .2s forwards}@keyframes fl{to{width:100%}}
+.isub{color:var(--cyan);font-size:12px;letter-spacing:.4em;animation:pop 1s .3s both}
+body.rev main>*{animation:up .7s cubic-bezier(.2,.8,.2,1) backwards}
+body.rev main>:nth-child(2){animation-delay:.08s}body.rev main>:nth-child(3){animation-delay:.16s}body.rev main>:nth-child(4){animation-delay:.24s}body.rev main>:nth-child(5){animation-delay:.32s}
+@keyframes up{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#intro{display:none}}
+#tn{white-space:pre-line;margin-top:10px;padding-top:8px;border-top:1px dashed var(--line);font-size:12px}
+.r{padding:2px 0;color:var(--text)}.r.past{color:var(--dim);text-decoration:line-through}.r.now{color:var(--cyan);text-shadow:0 0 8px var(--cyan)}.r.now::before{content:"> "}
+.fr{color:var(--pink);font-size:12px;padding:2px 0 2px 14px}
+.d{display:flex;gap:6px;padding:2px 0}.d b{color:var(--pink)}.d span{margin-left:auto;color:var(--cyan)}.d.warm span{color:#ffb454}.d.hot span{color:#ff4f4f;text-shadow:0 0 8px #ff4f4f}
+
+/* ONE-SCREEN LAYOUT */
+html,body{height:100%}body{overflow:hidden}canvas{opacity:.22}
+main{z-index:auto!important;height:100vh;max-width:1400px;padding:2.2vh 22px 16px;gap:12px;grid-template-rows:auto auto auto minmax(0,1fr)}
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap}
+.clock{font-size:clamp(44px,7vw,92px)}.meta{text-align:right}.sys{color:var(--cyan);font-size:11px;letter-spacing:.18em}
+#out{min-height:18px}
+.g{min-height:0;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:12px}
+.box{min-height:0;overflow:auto;padding:12px 14px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.g .box h2{cursor:pointer;position:sticky;top:-12px}.g .box h2::after{content:" \2922";opacity:.35}
+.big{font-size:26px;line-height:1.15}textarea{min-height:0;height:calc(100% - 44px)}
+.links{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}a.l{padding:6px 8px}
+#veil{position:fixed;inset:0;background:#000b;backdrop-filter:blur(3px);z-index:9;display:none}body.mx #veil{display:block}
+.box.max,#setup:not([hidden]){position:fixed;inset:7vh 12vw;z-index:10;overflow:auto;background:#120d33;box-shadow:0 0 0 1px var(--cyan),0 0 60px #000}
+.box.max textarea,#setup:not([hidden]) textarea{height:50vh}.box.max .big{font-size:34px}.box.max h2::after{content:""}
+.pb{height:4px;background:#ffffff22;border-radius:2px;margin:8px 0}.pb i{display:block;height:100%;width:0;background:var(--cyan);border-radius:2px;box-shadow:0 0 8px var(--cyan);transition:width 1s linear}
+.box.soon{animation:soon 1.4s ease-in-out infinite}@keyframes soon{50%{border-color:var(--cyan);box-shadow:0 0 14px var(--cyan)}}
+.t em{font-style:normal;font-size:10px;padding:0 6px;border:1px solid;border-radius:6px;margin-left:6px}
+.ph{color:#ff4f4f}.pm{color:#ffb454}.pl{color:var(--dim)}
+@media (max-width:900px),(max-height:620px){body{overflow:auto}main{height:auto}.g{grid-template-columns:1fr;grid-template-rows:none}.box{overflow:visible}textarea{height:110px}}
+
+/* COMPACT */
+body{overflow:auto}
+main{height:auto!important;min-height:100vh;align-content:start;max-width:1000px;padding:4vh 20px 24px;gap:14px;grid-template-rows:none}
+.clock{font-size:clamp(40px,6vw,76px)}
+.g{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:none!important;align-items:start;align-content:start;gap:14px}
+.box{overflow:visible;padding:12px 14px;max-height:260px;overflow-y:auto}
+.g .box h2{position:static}
+.big{font-size:22px}
+#tn{font-size:12px;margin-top:8px;padding-top:6px}
+@media (max-width:700px){.g{grid-template-columns:1fr}}
+
+/* v1.3.2 */
+.clock{font-size:clamp(60px,9.5vw,130px)!important}
+.g{display:flex!important;gap:14px;align-items:flex-start}
+.col{flex:1;display:flex;flex-direction:column;gap:14px;min-width:0}.col .box{width:100%}
+.box{max-height:max(150px,calc((100vh - 360px)/2))!important}
+.box.max,#setup:not([hidden]){max-height:none!important}
+body{overflow:hidden}
+@media (max-width:700px){.g{flex-direction:column}}
+@media (max-width:900px),(max-height:620px){body{overflow:auto}.box{max-height:none!important}}
+
+/* v1.3.3 */
+.empty{color:#6e6a7c;font-size:12px}
+.greet::after{content:none!important}
+body{-webkit-user-select:none;user-select:none}input,textarea{-webkit-user-select:text;user-select:text}
+.box.max,#setup:not([hidden]){top:8vh;left:50%;right:auto;bottom:auto;transform:translateX(-50%);width:min(860px,92vw)!important;max-height:84vh!important}
+
+/* PHONE (Infinix Hot 11S, 360x820 css px) */
+@media (max-width:700px){
+html,body{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+body{overflow:auto!important}
+main{padding:18px 14px calc(28px + env(safe-area-inset-bottom))!important;gap:12px!important;max-width:100%!important}
+.top{display:block!important}
+.clock{font-size:76px!important}.clock small{font-size:.3em}
+.meta{text-align:left!important;margin-top:6px}
+.sys{font-size:10px!important;letter-spacing:.12em!important}
+.dim,#date{font-size:13px}
+.cmd{padding:12px 16px!important}.cmd input{font-size:16px!important}
+.g{align-items:stretch!important;gap:12px!important}
+.col{width:100%!important;gap:12px!important}
+.box{max-height:none!important;overflow:visible!important;padding:14px!important}
+.g .box h2{padding:4px 0 8px;font-size:15px}
+.t{padding:7px 0!important;font-size:15px}
+.d{padding:6px 0!important;font-size:14px}
+.links{grid-template-columns:repeat(3,1fr)!important}
+a.l{padding:12px 6px!important;text-align:center;font-size:13px}
+button{padding:10px 14px!important}
+.box.max,#setup:not([hidden]){width:94vw!important;top:4vh!important;max-height:92vh!important}
+input.f,textarea{font-size:16px!important}
+#setup:not([hidden]),.box.max{overflow-y:auto!important;-webkit-overflow-scrolling:touch}
+#setup:not([hidden]) textarea,.box.max textarea{height:26vh!important;min-height:120px}
+}
+</style></head><body>
+<canvas id="rain"></canvas><div id="boot" hidden></div>
+<div id="intro" hidden><div class="ih t"></div><div class="ih b"></div><div class="ic"><div class="lg" data-t="NIGHTSHIFT">NIGHTSHIFT</div><div class="ibar"><i></i></div><div class="isub">WAKING THE CITY</div></div></div>
+<div id="veil"></div>
+<main>
+<header class="top"><div class="clock"><span id="hm">00:00</span><small id="s"></small></div><div class="meta"><div class="dim" id="date"></div><div class="sys" id="sys"></div><div class="greet" id="greet"></div></div></header>
+<form class="cmd" id="f"><b>&gt;</b><input id="q" autocomplete="off" autofocus placeholder="type :help for commands"></form>
+<div id="out"></div>
+<div class="g"><div class="col">
+<section class="box"><h2>NEXT UP</h2><div class="dim" id="ts">-</div><div class="big" id="tc">-</div><div id="td" class="dim"></div><div class="pb" hidden><i id="tpb"></i></div><div id="tn" class="dim"></div></section>
+<section class="box"><h2>TASKS <span class="dim" id="mq"></span></h2><div id="tasks"></div></section>
+</div><div class="col">
+<section class="box"><h2>DEADLINES <span class="dim" id="dlc"></span></h2><div id="dl"></div></section>
+<section class="box"><h2>SHORTCUTS</h2><div class="links" id="links"></div></section>
+</div></div>
+<section class="box" id="setup" hidden><h2>SETUP (saved only in this browser)</h2>
+<label>Name</label><input class="f" id="sn"><label>Travel buffer (minutes)</label><input class="f" id="sb" type="number" min="0">
+<label>Timetable, one per line: Sun 09:00-10:20 Course @ room</label><textarea id="stt"></textarea>
+<label>Shortcuts, one per line: Name | https://link</label><textarea id="sl"></textarea>
+<label>GitHub sync (optional): private repo, like yourname/nightshift-data</label><input class="f" id="gr" autocomplete="off" placeholder="owner/repo"><label>GitHub token (kept only on this device)</label><input class="f" id="gt" type="password" autocomplete="off"><label>Passphrase for export, import and sync (same on every device)</label><input class="f" id="pw" type="password">
+<p><button id="ss">Save</button> <button id="sy">Sync now</button> <button id="se">Export encrypted</button> <button id="sim">Import</button> <button id="sc">Close</button><input id="si" type="file" hidden></p></section>
+</main>
+<script>
+
+const $=i=>document.getElementById(i),p2=n=>String(n).padStart(2,"0"),DAYS=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],KEY="nightshift:v1";
+const esc=s=>s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const DEF={v:1,name:"Swag",buffer:10,tt:[],ttText:"",tasks:[],notes:{t:"",p:""},day:"",dls:[],linksText:"Gmail | https://mail.google.com\nClassroom | https://classroom.google.com\nCalendar | https://calendar.google.com\nDrive | https://drive.google.com\nGitHub | https://github.com\nYouTube | https://youtube.com"};
+let S;try{S=Object.assign({},DEF,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){S=Object.assign({},DEF)}
+const save=()=>{S.mod=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){out("storage blocked: use Export to keep your data")}if(window.nsPush)nsPush()};
+const PRESET=``;if(!S.ttText&&PRESET){S.ttText=PRESET;S.tt=parseTT(PRESET);save()}
+function out(m){$("out").textContent=m}
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate())};
+function newDay(){if(S.day!==today()){S.tasks.forEach(t=>{if(t.c==="habit")t.x=false});S.day=today();save();renderTasks()}}
+/* clock + timetable */
+const dur=x=>x>=60?Math.floor(x/60)+"h "+x%60+"m":x+"m",hm=m=>p2(Math.floor(m/60))+":"+p2(m%60);
+function parseTT(txt){return txt.split("\n").map(l=>l.trim().match(/^(Sun|Mon|Tue|Wed|Thu|Fri|Sat)\s+(\d{1,2}):(\d\d)-(\d{1,2}):(\d\d)\s+(.+)$/i)).filter(Boolean).map(m=>{const [c,r]=m[6].split(" @ ");return{d:DAYS.findIndex(x=>x.toLowerCase()===m[1].toLowerCase()),s:+m[2]*60+ +m[3],e:+m[4]*60+ +m[5],c:c.trim(),r:(r||"").trim()}})}
+function ttRender(d){const m=d.getHours()*60+d.getMinutes(),by=k=>S.tt.filter(c=>c.d===k).sort((a,b)=>a.s-b.s),L=by(d.getDay()),a=L.find(c=>c.s<=m&&m<c.e),n=L.find(c=>c.s>m),ro=k=>k.r?k.r+" · ":"";
+let st="FREE",c="Nothing scheduled",x="";
+if(a){st="ACTIVE";c=a.c;x=ro(a)+hm(a.s)+"-"+hm(a.e)+" · ends in "+dur(a.e-m)}
+else if(n){st=L.some(k=>k.e<=m)?"BREAK":"UPCOMING";c=n.c;x=ro(n)+hm(n.s)+" · starts in "+dur(n.s-m)+" · leave in "+dur(Math.max(0,n.s-S.buffer-m))}
+else{for(let i=1;i<=7;i++){const dd=(d.getDay()+i)%7,N=by(dd)[0];if(N){st=i===1?"TOMORROW":DAYS[dd].toUpperCase();c=N.c;x=ro(N)+hm(N.s);break}}}
+const FU=[];for(let i=0;i<=7&&FU.length<5;i++){const dd=(d.getDay()+i)%7;by(dd).forEach(k=>{if(i>0||k.s>m)FU.push([i,dd,k])})}
+const T=(a?FU:FU.slice(1)).slice(0,1).map(([i,dd,k])=>(i===0?"":i===1?"Tom ":DAYS[dd]+" ")+hm(k.s)+" "+k.c+(k.r?" @ "+k.r:"")).join("\n");
+$("tn").textContent=T?"THEN  "+T:"";
+$("tpb").parentNode.hidden=!a;if(a)$("tpb").style.width=Math.round((m-a.s)/(a.e-a.s)*100)+"%";$("ts").closest(".box").classList.toggle("soon",!a&&!!n&&n.s-m<=15);
+$("ts").textContent=st;$("tc").textContent=c;$("td").textContent=x}
+function tick(){const d=new Date();$("hm").textContent=p2(d.getHours())+":"+p2(d.getMinutes());$("s").textContent=":"+p2(d.getSeconds());
+$("date").textContent=d.toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long",year:"numeric"});ttRender(d);newDay();dlRender();$("sys").textContent="SYSTEM ONLINE · PERSONAL TERMINAL // "+S.name.toUpperCase()+" OS"}
+/* tasks */
+const CATS=[["now","NOW"],["today","TODAY"],["dl","DEADLINES"],["habit","HABITS"]];
+function renderTasks(){const PR={h:3,m:2,l:1,"":0},B={h:"HIGH",m:"MED",l:"LOW"};{const n=S.tasks.filter(t=>!t.x&&t.c!=="habit").length;$("mq").textContent=n?"· "+n:""};
+$("tasks").innerHTML=CATS.map(([k,n])=>{const it=S.tasks.map((t,i)=>[t,i]).filter(([t])=>t.c===k).sort((a,b)=>PR[b[0].p||""]-PR[a[0].p||""]);return it.length?"<h3>"+n+"</h3>"+it.map(([t,i])=>`<div class="t ${t.x?"done":""}" data-i="${i}"><b>${i+1}</b>${esc(t.t)}${t.p?`<em class="p${t.p}">${B[t.p]}</em>`:""}</div>`).join(""):""}).join("")||'<span class="empty">Nothing here. Type: + your task</span>'}
+$("tasks").onclick=e=>{const r=e.target.closest(".t");if(r){const t=S.tasks[+r.dataset.i];t.x=!t.x;save();renderTasks()}};
+/* today timeline + deadlines */
+function dlRender(){const n=Date.now();S.dls=(S.dls||[]).filter(x=>x.t>n-864e5).sort((a,b)=>a.t-b.t);
+$("dlc").textContent=S.dls.length?"· "+S.dls.length+" pending":"";$("dl").innerHTML=S.dls.length?S.dls.map((x,i)=>{const r=x.t-n,h=Math.floor(r/36e5),cl=r<0||h<24?"hot":h<72?"warm":"",tx=r<0?"OVERDUE":r>=864e5?Math.floor(r/864e5)+"d "+Math.floor(r%864e5/36e5)+"h":h+"h "+Math.floor(r%36e5/6e4)+"m";return `<div class="d ${cl}"><b>${i+1}</b>${esc(x.n)}<span>${tx}</span></div>`}).join(""):'<span class="empty">Nothing here. Type:<br>:due 2026-12-20 23:59 Lab report</span>'}
+/* notes */
+/* calculator: small parser, no eval */
+function calc(src){const t=src.replace(/\s/g,"");let p=0;const k=()=>t[p]||"";
+function ex(){let v=tm();while(k()==="+"||k()==="-"){const o=t[p++],r=tm();v=o==="+"?v+r:v-r}return v}
+function tm(){let v=pw();while("*/%".includes(k())&&k()){const o=t[p++],r=pw();v=o==="*"?v*r:o==="/"?v/r:v%r}return v}
+function pw(){const b=un();if(k()==="^"){p++;return Math.pow(b,pw())}return b}
+function un(){if(k()==="-"){p++;return -un()}if(k()==="+"){p++;return un()}return at()}
+function at(){if(k()==="("){p++;const v=ex();if(t[p++]!==")")throw 0;return v}const m=/^\d*\.?\d+/.exec(t.slice(p));if(!m)throw 0;p+=m[0].length;return +m[0]}
+const v=ex();if(p<t.length)throw 0;return v}
+/* stealth */
+function stealth(){const on=document.body.classList.toggle("st");document.title=on?"Untitled document":"[SECURE] home";out(on?"":"stealth off")}
+/* commands */
+const SE={g:"https://www.google.com/search?q=",yt:"https://www.youtube.com/results?search_query=",gh:"https://github.com/search?q=",map:"https://www.google.com/maps/search/",so:"https://stackoverflow.com/search?q=",wiki:"https://en.wikipedia.org/w/index.php?search=",dr:"https://drive.google.com/drive/search?q=",mail:"https://mail.google.com/mail/#search/",cal:"https://calendar.google.com/calendar/u/0/r/search?q="};
+const HELP="g yt gh map so wiki dr mail cal + text   = math\n+ task !h|!m|!l (priority) | +now | +dl | +habit   done N   del N\n:due 2026-12-20 23:59 name   :due del N\n:stealth :setup :sync :doctor :intro :help\nAlt+X stealth   Ctrl+K bar   click a card title to expand   / jump to bar";
+function run(v){let m;
+if(v[0]==="="){try{const r=calc(v.slice(1));return out(String(+r.toPrecision(12)))}catch(e){return out("cannot calculate that")}}
+if(v[0]===":"){const c=v.slice(1).split(" ")[0];
+if(c==="help")return out(HELP);if(c==="sync")return nsSync(true);if(c==="stealth")return stealth();if(c==="setup")return openSetup();if(c==="doctor")return boot();if(c==="intro")return intro();
+if(c==="due"){const r=v.slice(4).trim();let q;S.dls=S.dls||[];
+if(q=r.match(/^del\s+(\d+)$/)){if(!S.dls[q[1]-1])return out("no such deadline");S.dls.splice(q[1]-1,1);save();dlRender();return out("removed")}
+if(q=r.match(/^(\d{4}-\d{2}-\d{2})(?:\s+(\d{1,2}:\d\d))?\s+(.+)$/)){const t=new Date(q[1]+"T"+(q[2]||"23:59").padStart(5,"0")+":00").getTime();if(isNaN(t))return out("bad date");S.dls.push({n:q[3],t});save();dlRender();return out("deadline added")}
+return out("use: :due 2026-12-20 23:59 Lab report   |   :due del 2")}
+return out("unknown command. :help")}
+if(m=v.match(/^\+(now|dl|habit)?\s*(.+)$/)){let tt=m[2],pp="";const pm=tt.match(/\s+!([hml])$/i);if(pm){pp=pm[1].toLowerCase();tt=tt.slice(0,-pm[0].length)}S.tasks.push({t:tt,p:pp,c:m[1]||"today",x:false});save();renderTasks();return out("added")}
+if(m=v.match(/^(done|del)\s+(\d+)$/)){const i=+m[2]-1;if(!S.tasks[i])return out("no such task");if(m[1]==="done")S.tasks[i].x=true;else S.tasks.splice(i,1);save();renderTasks();return out("ok")}
+const [c,...r]=v.split(" "),a=r.join(" ");
+if(SE[c]&&a)return void(location.href=SE[c]+encodeURIComponent(a));
+if(/^https?:\/\/\S+$/.test(v))return void(location.href=v);
+if(/^[\w-]+(\.[\w-]+)*\.(com|org|net|edu|io|dev|app|ai|co|me|ac\.bd|edu\.bd)(\/\S*)?$/i.test(v))return void(location.href="https://"+v);
+location.href=SE.g+encodeURIComponent(v)}
+$("f").onsubmit=e=>{e.preventDefault();const v=$("q").value.trim();if(!v)return;$("q").value="";run(v)};
+document.addEventListener("keydown",e=>{if(e.key==="Escape")mxClose();if(e.ctrlKey&&e.key.toLowerCase()==="k"){e.preventDefault();mxClose();$("q").focus()}if(e.altKey&&e.key.toLowerCase()==="x")stealth();else if(e.key==="/"&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();$("q").focus()}});
+/* setup + encrypted export/import */
+function renderLinks(){$("links").innerHTML=S.linksText.split("\n").map(l=>l.split("|").map(x=>x.trim())).filter(x=>x[1]&&/^https?:\/\//.test(x[1])).map(([n,u])=>`<a class="l" href="${esc(u)}">${esc(n)}</a>`).join("")}
+function openSetup(){document.body.classList.add("mx");$("sn").value=S.name;$("sb").value=S.buffer;$("stt").value=S.ttText;$("sl").value=S.linksText;$("setup").hidden=false;$("setup").scrollIntoView()}
+$("ss").onclick=()=>{S.name=$("sn").value||"Swag";S.buffer=+$("sb").value||0;S.ttText=$("stt").value;S.tt=parseTT(S.ttText);S.linksText=$("sl").value;save();renderLinks();tick();out(S.tt.length+" classes saved")};
+const b64=u=>btoa(String.fromCharCode(...u)),ub=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function kd(pw,salt){const m=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"]);return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:200000,hash:"SHA-256"},m,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])}
+$("se").onclick=async()=>{const pw=$("pw").value;if(!pw)return out("enter a passphrase first");try{const s=crypto.getRandomValues(new Uint8Array(16)),i=crypto.getRandomValues(new Uint8Array(12)),c=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv:i},await kd(pw,s),new TextEncoder().encode(JSON.stringify(S))));
+const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({v:1,s:b64(s),i:b64(i),c:b64(c)})],{type:"application/json"}));a.download="nightshift-"+today()+".json";a.click();out("exported")}catch(e){out("export failed")}};
+$("si").onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text()),d=await crypto.subtle.decrypt({name:"AES-GCM",iv:ub(j.i)},await kd($("pw").value,ub(j.s)),ub(j.c));S=Object.assign({},DEF,JSON.parse(new TextDecoder().decode(d)));save();location.reload()}catch(x){out("import failed: wrong passphrase or bad file")}};
+/* boot + doctor */
+function checks(){let st="writable";try{localStorage.setItem("t","1");localStorage.removeItem("t")}catch(e){st="BLOCKED"}
+return[["browser",(navigator.userAgent.match(/Firefox\/[\d.]+/)||["other"])[0]],["storage",st],["encryption",window.crypto&&crypto.subtle?"available":"unavailable"],["network",navigator.onLine?"online":"offline"],["screen",innerWidth+"x"+innerHeight],["data","schema v"+S.v]]}
+function boot(){const b=$("boot");b.hidden=false;b.textContent="";const L=["N I G H T S H I F T  //  PRE-FLIGHT",""].concat(checks().map(([a,v])=>(/BLOCKED|unavailable/.test(v)?"[FAIL] ":"[ OK ] ")+a+": "+v),["","ACCESS GRANTED"]);let i=0;(function n(){if(i<L.length){b.textContent+=L[i++]+"\n";setTimeout(n,200)}else setTimeout(()=>b.hidden=true,700)})();b.onclick=()=>b.hidden=true}
+/* start */
+const h=new Date().getHours(),msg=(h<5?"Still up":h<12?"Good morning":h<17?"Good afternoon":h<21?"Good evening":"Good night")+", "+S.name+". Systems online.";
+let gi=0;(function ty(){$("greet").textContent=msg.slice(0,++gi);if(gi<msg.length)setTimeout(ty,45)})();
+renderLinks();renderTasks();tick();setInterval(tick,1000);
+function intro(){const e=$("intro");e.hidden=false;e.className="";document.body.classList.remove("rev");let d=0;const end=()=>{if(d)return;d=1;e.classList.add("go");document.body.classList.add("rev");setTimeout(()=>e.hidden=true,1000)};setTimeout(end,2300);e.onclick=end;addEventListener("keydown",ev=>{if(ev.key==="Escape")end()},{once:true})}
+try{if(window.browser&&browser.runtime&&browser.runtime.id){browser.runtime.sendMessage("launch").then(r=>{if(r)intro()},()=>{})}else if(Date.now()-(+localStorage.getItem("ns:boot")||0)>36e5){localStorage.setItem("ns:boot",Date.now());boot()}}catch(e){}
+$("sim").onclick=()=>$("si").click();$("sc").onclick=()=>{$("setup").hidden=true};
+/* rain */
+const cv=$("rain"),cx=cv.getContext("2d"),gl="アイウエオカキクケコサシスセソ01<>/{}",sz=16;let dr;
+function rs(){cv.width=innerWidth;cv.height=innerHeight;dr=Array.from({length:Math.ceil(cv.width/sz)},()=>Math.random()*-50)}rs();addEventListener("resize",rs);
+if(!matchMedia("(prefers-reduced-motion: reduce)").matches)setInterval(()=>{if(document.body.classList.contains("st"))return;cx.fillStyle="rgba(13,10,31,.12)";cx.fillRect(0,0,cv.width,cv.height);cx.font=sz+"px monospace";
+dr.forEach((y,c)=>{cx.fillStyle=c%3?"#8b5cf6":"#ff4fa3";cx.fillText(gl[Math.random()*gl.length|0],c*sz,y*sz);dr[c]=y*sz>cv.height&&Math.random()>.975?0:y+1})},60);
+
+/* expandable panels */
+function mxClose(){document.querySelectorAll(".box.max").forEach(b=>b.classList.remove("max"));$("setup").hidden=true;document.body.classList.remove("mx")}
+document.querySelectorAll(".g .box h2").forEach(h=>h.onclick=()=>{const b=h.parentNode,on=!b.classList.contains("max");mxClose();if(on){b.classList.add("max");document.body.classList.add("mx")}});
+$("veil").onclick=mxClose;$("sc").onclick=mxClose;
+
+/* GitHub sync: one encrypted file in a private repo */
+function cfg(){try{return JSON.parse(localStorage.getItem("ns:sync")||"null")}catch(e){return null}}function setCfg(c){localStorage.setItem("ns:sync",JSON.stringify(c))}
+var nsBusy=0,nsT=0;
+function nsPush(){clearTimeout(nsT);const c=cfg();if(!c||!c.ok)return;nsT=setTimeout(()=>nsSync(false),4000)}
+async function ghReq(c,method,path,body){const r=await fetch("https://api.github.com/repos/"+c.repo+path,{method,cache:"no-store",headers:Object.assign({Authorization:"Bearer "+c.token,Accept:"application/vnd.github+json"},body?{"Content-Type":"application/json"}:{}),body:body?JSON.stringify(body):undefined});let j=null;try{j=await r.json()}catch(e){}return{s:r.status,j}}
+async function nsSync(manual){const c=cfg(),say=m=>{if(manual)out(m)};
+if(!c||!c.repo||!c.token||!c.pw)return say("sync: fill GitHub repo, token and passphrase in :setup, then press Sync now");
+if(nsBusy)return;nsBusy=1;
+try{const P="/contents/nightshift.json";let r=await ghReq(c,"GET",P);
+if(r.s===401)return say("sync: GitHub rejected the token");
+let remote=null,sha=null;
+if(r.s===404){const rr=await ghReq(c,"GET","");if(rr.s===404)return say("sync: repo not found, or the token cannot see it");if(rr.s===401)return say("sync: GitHub rejected the token")}
+else if(r.s===200){sha=r.j.sha;remote=JSON.parse(atob(r.j.content.replace(/\s/g,"")))}
+else return say("sync: GitHub error "+r.s);
+const pull=async()=>{try{const d=await crypto.subtle.decrypt({name:"AES-GCM",iv:ub(remote.i)},await kd(c.pw,ub(remote.s)),ub(remote.c));const n=Object.assign({},DEF,JSON.parse(new TextDecoder().decode(d)));n.mod=remote.m||n.mod||0;localStorage.setItem(KEY,JSON.stringify(n));setCfg(Object.assign(c,{ok:1}));location.reload()}catch(e){say("sync: wrong passphrase for the copy on GitHub")}};
+const push=async()=>{const s=crypto.getRandomValues(new Uint8Array(16)),i=crypto.getRandomValues(new Uint8Array(12)),ct=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv:i},await kd(c.pw,s),new TextEncoder().encode(JSON.stringify(S))));
+const body={message:"sync",content:btoa(JSON.stringify({v:1,m:S.mod||0,s:b64(s),i:b64(i),c:b64(ct)}))};if(sha)body.sha=sha;
+const w=await ghReq(c,"PUT",P,body);if(w.s===200||w.s===201){setCfg(Object.assign(c,{ok:1}));say("sync: saved to GitHub")}else if(w.s===409||w.s===422)say("sync: changed elsewhere, run :sync again");else if(w.s===403||w.s===404)say("sync: token needs Contents read and write on that repo");else say("sync: GitHub error "+w.s)};
+if(!remote)return await push();
+if(!c.ok){if(!manual)return;if(confirm("GitHub already has NIGHTSHIFT data. Replace this device's data with it?"))return await pull();return say("sync: cancelled, nothing changed")}
+const lm=S.mod||0,rm=remote.m||0;
+if(rm>lm)return await pull();if(lm>rm)return await push();say("sync: already up to date")}
+catch(e){say("sync: failed ("+(navigator.onLine?"check repo and token":"offline")+")")}finally{nsBusy=0}}
+const _os=openSetup;openSetup=function(){_os();const c=cfg()||{};$("gr").value=c.repo||"";$("gt").value=c.token||"";$("pw").value=c.pw||$("pw").value};
+$("sy").onclick=()=>{const c=cfg()||{};const n={repo:$("gr").value.trim(),token:$("gt").value.trim(),pw:$("pw").value,ok:(c.repo===$("gr").value.trim()?c.ok:0)};setCfg(n);nsSync(true)};
+setTimeout(()=>{const c=cfg();if(c&&c.ok)nsSync(false)},900);
+
+</script></body></html>
