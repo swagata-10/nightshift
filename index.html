@@ -125,6 +125,7 @@ input.f,textarea{font-size:16px!important}
 #setup:not([hidden]),.box.max{overflow-y:auto!important;-webkit-overflow-scrolling:touch}
 #setup:not([hidden]) textarea,.box.max textarea{height:26vh!important;min-height:120px}
 }
+.meta{margin-left:auto;text-align:right}
 </style></head><body>
 <canvas id="rain"></canvas><div id="boot" hidden></div>
 <div id="intro" hidden><div class="ih t"></div><div class="ih b"></div><div class="ic"><div class="lg" data-t="NIGHTSHIFT">NIGHTSHIFT</div><div class="ibar"><i></i></div><div class="isub">WAKING THE CITY</div></div></div>
@@ -172,7 +173,7 @@ $("tn").textContent=T?"THEN  "+T:"";
 $("tpb").parentNode.hidden=!a;if(a)$("tpb").style.width=Math.round((m-a.s)/(a.e-a.s)*100)+"%";$("ts").closest(".box").classList.toggle("soon",!a&&!!n&&n.s-m<=15);
 $("ts").textContent=st;$("tc").textContent=c;$("td").textContent=x}
 function tick(){const d=new Date();$("hm").textContent=p2(d.getHours())+":"+p2(d.getMinutes());$("s").textContent=":"+p2(d.getSeconds());
-$("date").textContent=d.toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long",year:"numeric"});ttRender(d);newDay();dlRender();$("sys").textContent="SYSTEM ONLINE · PERSONAL TERMINAL // "+S.name.toUpperCase()+" OS"+(nsSt?" · "+nsSt:"")}
+$("date").textContent=d.toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long",year:"numeric"})+(window.nsSt?" · "+nsSt:"");ttRender(d);newDay();dlRender();$("sys").textContent="SYSTEM ONLINE · PERSONAL TERMINAL // "+S.name.toUpperCase()+" OS"}
 /* tasks */
 const CATS=[["now","NOW"],["today","TODAY"],["dl","DEADLINES"],["habit","HABITS"]];
 function renderTasks(){const PR={h:3,m:2,l:1,"":0},B={h:"HIGH",m:"MED",l:"LOW"};{const n=S.tasks.filter(t=>!t.x&&t.c!=="habit").length;$("mq").textContent=n?"· "+n:""};
@@ -191,7 +192,7 @@ function un(){if(k()==="-"){p++;return -un()}if(k()==="+"){p++;return un()}retur
 function at(){if(k()==="("){p++;const v=ex();if(t[p++]!==")")throw 0;return v}const m=/^\d*\.?\d+/.exec(t.slice(p));if(!m)throw 0;p+=m[0].length;return +m[0]}
 const v=ex();if(p<t.length)throw 0;return v}
 /* stealth */
-function stealth(){const on=document.body.classList.toggle("st");document.title=on?"Untitled document":"[SECURE] home";out(on?"":"stealth off")}
+function stealth(){const on=document.body.classList.toggle("st");document.title=on?"Untitled document":"NIGHTSHIFT";out(on?"":"stealth off")}
 /* commands */
 const SE={g:"https://www.google.com/search?q=",yt:"https://www.youtube.com/results?search_query=",gh:"https://github.com/search?q=",map:"https://www.google.com/maps/search/",so:"https://stackoverflow.com/search?q=",wiki:"https://en.wikipedia.org/w/index.php?search=",dr:"https://drive.google.com/drive/search?q=",mail:"https://mail.google.com/mail/#search/",cal:"https://calendar.google.com/calendar/u/0/r/search?q="};
 const HELP="g yt gh map so wiki dr mail cal + text   = math\n+ task !h|!m|!l (priority) | +now | +dl | +habit   done N   del N\n:due 2026-12-20 23:59 name   :due del N\n:stealth :setup :sync :doctor :intro :help\nAlt+X stealth   Ctrl+K bar   click a card title to expand   / jump to bar";
