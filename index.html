@@ -153,11 +153,11 @@ const $=i=>document.getElementById(i),p2=n=>String(n).padStart(2,"0"),DAYS=["Sun
 const esc=s=>s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
 const DEF={v:1,name:"Swag",buffer:10,tt:[],ttText:"",tasks:[],notes:{t:"",p:""},day:"",dls:[],linksText:"Gmail | https://mail.google.com\nClassroom | https://classroom.google.com\nCalendar | https://calendar.google.com\nDrive | https://drive.google.com\nGitHub | https://github.com\nYouTube | https://youtube.com"};
 let S;try{S=Object.assign({},DEF,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){S=Object.assign({},DEF)}
-const save=()=>{S.mod=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){out("storage blocked: use Export to keep your data")}if(window.nsPush)nsPush()};
-const PRESET=``;if(!S.ttText&&PRESET){S.ttText=PRESET;S.tt=parseTT(PRESET);save()}
+const save=(q)=>{if(!q)S.mod=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){out("storage blocked: use Export to keep your data")}if(!q&&window.nsPush)nsPush()};
+const PRESET=``;if(!S.ttText&&PRESET){S.ttText=PRESET;S.tt=parseTT(PRESET);save(1)}
 function out(m){$("out").textContent=m}
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate())};
-function newDay(){if(S.day!==today()){S.tasks.forEach(t=>{if(t.c==="habit")t.x=false});S.day=today();save();renderTasks()}}
+function newDay(){if(S.day!==today()){S.tasks.forEach(t=>{if(t.c==="habit")t.x=false});S.day=today();save(1);renderTasks()}}
 /* clock + timetable */
 const dur=x=>x>=60?Math.floor(x/60)+"h "+x%60+"m":x+"m",hm=m=>p2(Math.floor(m/60))+":"+p2(m%60);
 function parseTT(txt){return txt.split("\n").map(l=>l.trim().match(/^(Sun|Mon|Tue|Wed|Thu|Fri|Sat)\s+(\d{1,2}):(\d\d)-(\d{1,2}):(\d\d)\s+(.+)$/i)).filter(Boolean).map(m=>{const [c,r]=m[6].split(" @ ");return{d:DAYS.findIndex(x=>x.toLowerCase()===m[1].toLowerCase()),s:+m[2]*60+ +m[3],e:+m[4]*60+ +m[5],c:c.trim(),r:(r||"").trim()}})}
@@ -172,7 +172,7 @@ $("tn").textContent=T?"THEN  "+T:"";
 $("tpb").parentNode.hidden=!a;if(a)$("tpb").style.width=Math.round((m-a.s)/(a.e-a.s)*100)+"%";$("ts").closest(".box").classList.toggle("soon",!a&&!!n&&n.s-m<=15);
 $("ts").textContent=st;$("tc").textContent=c;$("td").textContent=x}
 function tick(){const d=new Date();$("hm").textContent=p2(d.getHours())+":"+p2(d.getMinutes());$("s").textContent=":"+p2(d.getSeconds());
-$("date").textContent=d.toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long",year:"numeric"});ttRender(d);newDay();dlRender();$("sys").textContent="SYSTEM ONLINE · PERSONAL TERMINAL // "+S.name.toUpperCase()+" OS"}
+$("date").textContent=d.toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long",year:"numeric"});ttRender(d);newDay();dlRender();$("sys").textContent="SYSTEM ONLINE · PERSONAL TERMINAL // "+S.name.toUpperCase()+" OS"+(nsSt?" · "+nsSt:"")}
 /* tasks */
 const CATS=[["now","NOW"],["today","TODAY"],["dl","DEADLINES"],["habit","HABITS"]];
 function renderTasks(){const PR={h:3,m:2,l:1,"":0},B={h:"HIGH",m:"MED",l:"LOW"};{const n=S.tasks.filter(t=>!t.x&&t.c!=="habit").length;$("mq").textContent=n?"· "+n:""};
@@ -246,19 +246,20 @@ $("veil").onclick=mxClose;$("sc").onclick=mxClose;
 
 /* GitHub sync: one encrypted file in a private repo */
 function cfg(){try{return JSON.parse(localStorage.getItem("ns:sync")||"null")}catch(e){return null}}function setCfg(c){localStorage.setItem("ns:sync",JSON.stringify(c))}
-var nsBusy=0,nsT=0;
-function nsPush(){clearTimeout(nsT);const c=cfg();if(!c||!c.ok)return;nsT=setTimeout(()=>nsSync(false),4000)}
+var nsBusy=0,nsT=0,nsAgain=0,nsRt=0,nsDelay=15000,nsSt="";
+function nsStat(m){const c=cfg();if(!c||!c.ok)return;const ok=/saved|up to date/.test(m);nsSt="SYNC "+(ok?"OK ":"FAIL ")+new Date().toTimeString().slice(0,5)+(ok?"":" · "+m.replace(/^sync: /,""));if(ok){nsDelay=15000;clearTimeout(nsRt)}else if(/failed|changed elsewhere|GitHub error/.test(m)){clearTimeout(nsRt);nsRt=setTimeout(()=>nsSync(false),nsDelay);nsDelay=Math.min(nsDelay*2,300000)}}
+function nsPush(){clearTimeout(nsT);const c=cfg();if(!c||!c.ok)return;nsT=setTimeout(()=>nsSync(false),1500)}
 async function ghReq(c,method,path,body){const r=await fetch("https://api.github.com/repos/"+c.repo+path,{method,cache:"no-store",headers:Object.assign({Authorization:"Bearer "+c.token,Accept:"application/vnd.github+json"},body?{"Content-Type":"application/json"}:{}),body:body?JSON.stringify(body):undefined});let j=null;try{j=await r.json()}catch(e){}return{s:r.status,j}}
-async function nsSync(manual){const c=cfg(),say=m=>{if(manual)out(m)};
+async function nsSync(manual){const c=cfg(),say=m=>{nsStat(m);if(manual)out(m)};
 if(!c||!c.repo||!c.token||!c.pw)return say("sync: fill GitHub repo, token and passphrase in :setup, then press Sync now");
-if(nsBusy)return;nsBusy=1;
+if(nsBusy){nsAgain=1;return}nsBusy=1;
 try{const P="/contents/nightshift.json";let r=await ghReq(c,"GET",P);
 if(r.s===401)return say("sync: GitHub rejected the token");
 let remote=null,sha=null;
 if(r.s===404){const rr=await ghReq(c,"GET","");if(rr.s===404)return say("sync: repo not found, or the token cannot see it");if(rr.s===401)return say("sync: GitHub rejected the token")}
 else if(r.s===200){sha=r.j.sha;remote=JSON.parse(atob(r.j.content.replace(/\s/g,"")))}
 else return say("sync: GitHub error "+r.s);
-const pull=async()=>{try{const d=await crypto.subtle.decrypt({name:"AES-GCM",iv:ub(remote.i)},await kd(c.pw,ub(remote.s)),ub(remote.c));const n=Object.assign({},DEF,JSON.parse(new TextDecoder().decode(d)));n.mod=remote.m||n.mod||0;localStorage.setItem(KEY,JSON.stringify(n));setCfg(Object.assign(c,{ok:1}));location.reload()}catch(e){say("sync: wrong passphrase for the copy on GitHub")}};
+const pull=async()=>{try{const d=await crypto.subtle.decrypt({name:"AES-GCM",iv:ub(remote.i)},await kd(c.pw,ub(remote.s)),ub(remote.c));const n=Object.assign({},DEF,JSON.parse(new TextDecoder().decode(d)));n.mod=remote.m||n.mod||0;try{localStorage.setItem(KEY+":bak",localStorage.getItem(KEY)||"")}catch(e){}localStorage.setItem(KEY,JSON.stringify(n));setCfg(Object.assign(c,{ok:1}));location.reload()}catch(e){say("sync: wrong passphrase for the copy on GitHub")}};
 const push=async()=>{const s=crypto.getRandomValues(new Uint8Array(16)),i=crypto.getRandomValues(new Uint8Array(12)),ct=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv:i},await kd(c.pw,s),new TextEncoder().encode(JSON.stringify(S))));
 const body={message:"sync",content:btoa(JSON.stringify({v:1,m:S.mod||0,s:b64(s),i:b64(i),c:b64(ct)}))};if(sha)body.sha=sha;
 const w=await ghReq(c,"PUT",P,body);if(w.s===200||w.s===201){setCfg(Object.assign(c,{ok:1}));say("sync: saved to GitHub")}else if(w.s===409||w.s===422)say("sync: changed elsewhere, run :sync again");else if(w.s===403||w.s===404)say("sync: token needs Contents read and write on that repo");else say("sync: GitHub error "+w.s)};
@@ -266,9 +267,16 @@ if(!remote)return await push();
 if(!c.ok){if(!manual)return;if(confirm("GitHub already has NIGHTSHIFT data. Replace this device's data with it?"))return await pull();return say("sync: cancelled, nothing changed")}
 const lm=S.mod||0,rm=remote.m||0;
 if(rm>lm)return await pull();if(lm>rm)return await push();say("sync: already up to date")}
-catch(e){say("sync: failed ("+(navigator.onLine?"check repo and token":"offline")+")")}finally{nsBusy=0}}
+catch(e){say("sync: failed ("+(navigator.onLine?"check repo and token":"offline")+")")}finally{nsBusy=0;if(nsAgain){nsAgain=0;setTimeout(()=>nsSync(false),300)}}}
 const _os=openSetup;openSetup=function(){_os();const c=cfg()||{};$("gr").value=c.repo||"";$("gt").value=c.token||"";$("pw").value=c.pw||$("pw").value};
 $("sy").onclick=()=>{const c=cfg()||{};const n={repo:$("gr").value.trim(),token:$("gt").value.trim(),pw:$("pw").value,ok:(c.repo===$("gr").value.trim()?c.ok:0)};setCfg(n);nsSync(true)};
 setTimeout(()=>{const c=cfg();if(c&&c.ok)nsSync(false)},900);
 
+
+/* sync triggers: sync when shown/focused/back online, every minute, and flush when hidden */
+(function(){const on=()=>{const c=cfg();return c&&c.ok};
+document.addEventListener("visibilitychange",()=>{if(!on())return;if(document.hidden)clearTimeout(nsT);nsSync(false)});
+addEventListener("pagehide",()=>{if(on()){clearTimeout(nsT);nsSync(false)}});
+addEventListener("focus",()=>{if(on())nsSync(false)});addEventListener("online",()=>{if(on())nsSync(false)});
+setInterval(()=>{if(on()&&!document.hidden)nsSync(false)},60000)})();
 </script></body></html>
