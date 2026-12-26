@@ -126,7 +126,9 @@ input.f,textarea{font-size:16px!important}
 #setup:not([hidden]) textarea,.box.max textarea{height:26vh!important;min-height:120px}
 }
 .meta{margin-left:auto;text-align:right}
-.tm{font-style:normal;color:var(--cyan);margin-right:8px;font-size:12px}h3.cur{color:var(--cyan)}
+.tm{font-style:normal;color:var(--pc,var(--cyan));margin-right:8px;font-size:12px}
+.p-morning{--pc:#ffd166}.p-noon{--pc:#ff9f43}.p-afternoon{--pc:#ff6b9d}.p-evening{--pc:#b388ff}.p-night{--pc:#22e3ff}
+h3[class*="p-"]{color:var(--pc,var(--pink))}h3.cur::before{content:"▸ "}
 </style></head><body>
 <canvas id="rain"></canvas><div id="boot" hidden></div>
 <div id="intro" hidden><div class="ih t"></div><div class="ih b"></div><div class="ic"><div class="lg" data-t="NIGHTSHIFT">NIGHTSHIFT</div><div class="ibar"><i></i></div><div class="isub">WAKING THE CITY</div></div></div>
@@ -180,7 +182,7 @@ function per(m){return m>=300&&m<720?"morning":m>=720&&m<900?"noon":m>=900&&m<10
 const CATS=[["now","NOW"],["morning","MORNING · 05-12"],["noon","NOON · 12-15"],["afternoon","AFTERNOON · 15-18"],["evening","EVENING · 18-21"],["night","NIGHT · 21-05"],["habit","HABITS"]];
 function normTasks(){const V=CATS.map(c=>c[0]),n=new Date(),nm=n.getHours()*60+n.getMinutes();let ch=0;S.tasks.forEach(t=>{if(!V.includes(t.c)){t.c=t.h!=null?per(t.h):t.c==="day"?"noon":per(nm);ch=1}});if(ch)save(1)}normTasks();
 function renderTasks(){const PR={h:3,m:2,l:1,"":0},B={h:"HIGH",m:"MED",l:"LOW"},H0=new Date().getHours(),CUR=per(H0*60),TT=t=>t.h==null?1e9:t.h;{const n=S.tasks.filter(t=>!t.x&&t.c!=="habit").length;$("mq").textContent=n?"· "+n:""};
-$("tasks").innerHTML=CATS.map(([k,n])=>{const it=S.tasks.map((t,i)=>[t,i]).filter(([t])=>t.c===k).sort((a,b)=>TT(a[0])-TT(b[0])||PR[b[0].p||""]-PR[a[0].p||""]);return it.length?`<h3 class="${k===CUR?"cur":""}">`+n+"</h3>"+it.map(([t,i])=>`<div class="t ${t.x?"done":""}" data-i="${i}"><b>${i+1}</b>${t.h!=null?`<i class="tm">${hm(t.h)}</i>`:""}${esc(t.t)}${t.p?`<em class="p${t.p}">${B[t.p]}</em>`:""}</div>`).join(""):""}).join("")||'<span class="empty">Nothing here. Type: + your task</span>'}
+$("tasks").innerHTML=CATS.map(([k,n])=>{const it=S.tasks.map((t,i)=>[t,i]).filter(([t])=>t.c===k).sort((a,b)=>TT(a[0])-TT(b[0])||PR[b[0].p||""]-PR[a[0].p||""]);return it.length?`<h3 class="p-${k} ${k===CUR?"cur":""}">`+n+"</h3>"+it.map(([t,i])=>`<div class="t p-${t.c} ${t.x?"done":""}" data-i="${i}"><b>${i+1}</b>${t.h!=null?`<i class="tm">${hm(t.h)}</i>`:""}${esc(t.t)}${t.p?`<em class="p${t.p}">${B[t.p]}</em>`:""}</div>`).join(""):""}).join("")||'<span class="empty">Nothing here. Type: + your task</span>'}
 $("tasks").onclick=e=>{const r=e.target.closest(".t");if(r){const t=S.tasks[+r.dataset.i];t.x=!t.x;save();renderTasks()}};
 /* today timeline + deadlines */
 function dlRender(){const n=Date.now();S.dls=(S.dls||[]).filter(x=>x.t>n-864e5).sort((a,b)=>a.t-b.t);
