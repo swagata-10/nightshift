@@ -176,7 +176,7 @@ $("tn").textContent=T?"THEN  "+T:"";
 $("tpb").parentNode.hidden=!a;if(a)$("tpb").style.width=Math.round((m-a.s)/(a.e-a.s)*100)+"%";$("ts").closest(".box").classList.toggle("soon",!a&&!!n&&n.s-m<=15);
 $("ts").textContent=st;$("tc").textContent=c;$("td").textContent=x}
 function tick(){const d=new Date();$("hm").textContent=p2(d.getHours())+":"+p2(d.getMinutes());$("s").textContent=":"+p2(d.getSeconds());
-$("date").textContent=d.toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long",year:"numeric"})+(window.nsSt?" · "+nsSt:"");ttRender(d);newDay();dlRender();{const H=d.getHours(),P=per(H*60);if(P!==window.nsP){window.nsP=P;renderTasks()}}$("sys").textContent="SYSTEM ONLINE · PERSONAL TERMINAL // "+S.name.toUpperCase()+" OS"}
+$("date").textContent=d.toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long",year:"numeric"})+(navigator.onLine===false?" · OFFLINE, changes saved, will sync":(window.nsSt?" · "+nsSt:""));ttRender(d);newDay();dlRender();{const H=d.getHours(),P=per(H*60);if(P!==window.nsP){window.nsP=P;renderTasks()}}$("sys").textContent="SYSTEM ONLINE · PERSONAL TERMINAL // "+S.name.toUpperCase()+" OS"}
 /* tasks */
 const PERS=["morning","noon","afternoon","evening","night"];function per(m){return m>=360&&m<720?"morning":m>=720&&m<960?"noon":m>=960&&m<1080?"afternoon":m>=1080&&m<1200?"evening":"night"}
 const CATS=[["now","NOW"],["morning","MORNING · 6AM-12PM"],["noon","NOON · 12PM-4PM"],["afternoon","AFTERNOON · 4PM-6PM"],["evening","EVENING · 6PM-8PM"],["night","NIGHT · 8PM-6AM"],["habit","HABITS"]];
@@ -206,12 +206,12 @@ if(v[0]==="="){try{const r=calc(v.slice(1));return out(String(+r.toPrecision(12)
 if(v[0]===":"){const c=v.slice(1).split(" ")[0];
 if(c==="help")return out(HELP);if(c==="sync")return nsSync(true);if(c==="stealth")return stealth();if(c==="setup")return openSetup();if(c==="doctor")return boot();if(c==="intro")return intro();
 if(c==="due"){const r=v.slice(4).trim();let q;S.dls=S.dls||[];
-if(q=r.match(/^del\s+(\d+)$/)){if(!S.dls[q[1]-1])return out("no such deadline");S.dls.splice(q[1]-1,1);save();dlRender();return out("removed")}
-if(q=r.match(/^(\d{4}-\d{2}-\d{2})(?:\s+(\d{1,2}:\d\d))?\s+(.+)$/)){const t=new Date(q[1]+"T"+(q[2]||"23:59").padStart(5,"0")+":00").getTime();if(isNaN(t))return out("bad date");S.dls.push({n:q[3],t});save();dlRender();return out("deadline added")}
+if(q=r.match(/^del\s+(\d+)$/)){if(!S.dls[q[1]-1])return out("no such deadline");{const x=S.dls[q[1]-1];(S.gone=S.gone||[]).push({k:"d:"+dk(x),at:Date.now()})}S.dls.splice(q[1]-1,1);save();dlRender();return out("removed")}
+if(q=r.match(/^(\d{4}-\d{2}-\d{2})(?:\s+(\d{1,2}:\d\d))?\s+(.+)$/)){const t=new Date(q[1]+"T"+(q[2]||"23:59").padStart(5,"0")+":00").getTime();if(isNaN(t))return out("bad date");S.dls.push({n:q[3],t,at:Date.now()});save();dlRender();return out("deadline added")}
 return out("use: :due 2026-12-20 23:59 Lab report   |   :due del 2")}
 return out("unknown command. :help")}
-if(m=v.match(/^\+(now|habit|morning|noon|afternoon|evening|night|at)?\s*(.+)$/i)){let tt=m[2],pp="",hh=null,cat=(m[1]||"").toLowerCase();const tm=tt.match(/^(\d{1,2})(?::(\d\d))?\s*(am|pm)?\s+(.+)$/i);if(tm&&(tm[2]||tm[3])){let h=+tm[1];const mi=+(tm[2]||0);if(tm[3])h=h%12+(/pm/i.test(tm[3])?12:0);if(h<24&&mi<60){hh=h*60+mi;tt=tm[4]}}if(cat==="at"){if(hh==null)return out("use: +at 20:30 task   (or 8pm)");cat=per(hh)}else if(hh!=null&&PERS.includes(cat)){cat=per(hh)}else if(!cat){if(/^dl\s/i.test(tt))return out("deadlines: use :due 2026-12-30 23:59 CSE421: Assignment 2");cat=per(hh!=null?hh:new Date().getHours()*60+new Date().getMinutes())}const pm=tt.match(/\s+!([hml])$/i);if(pm){pp=pm[1].toLowerCase();tt=tt.slice(0,-pm[0].length)}S.tasks.push({t:tt,p:pp,c:cat,h:hh,x:false});save();renderTasks();return out("added")}
-if(m=v.match(/^(done|del)\s+(\d+)$/)){const i=TMAP[+m[2]-1];if(i==null||!S.tasks[i])return out("no such task");if(m[1]==="done")S.tasks[i].x=true;else S.tasks.splice(i,1);save();renderTasks();return out("ok")}
+if(m=v.match(/^\+(now|habit|morning|noon|afternoon|evening|night|at)?\s*(.+)$/i)){let tt=m[2],pp="",hh=null,cat=(m[1]||"").toLowerCase();const tm=tt.match(/^(\d{1,2})(?::(\d\d))?\s*(am|pm)?\s+(.+)$/i);if(tm&&(tm[2]||tm[3])){let h=+tm[1];const mi=+(tm[2]||0);if(tm[3])h=h%12+(/pm/i.test(tm[3])?12:0);if(h<24&&mi<60){hh=h*60+mi;tt=tm[4]}}if(cat==="at"){if(hh==null)return out("use: +at 20:30 task   (or 8pm)");cat=per(hh)}else if(hh!=null&&PERS.includes(cat)){cat=per(hh)}else if(!cat){if(/^dl\s/i.test(tt))return out("deadlines: use :due 2026-12-30 23:59 CSE421: Assignment 2");cat=per(hh!=null?hh:new Date().getHours()*60+new Date().getMinutes())}const pm=tt.match(/\s+!([hml])$/i);if(pm){pp=pm[1].toLowerCase();tt=tt.slice(0,-pm[0].length)}S.tasks.push({t:tt,p:pp,c:cat,h:hh,x:false,at:Date.now()});save();renderTasks();return out("added")}
+if(m=v.match(/^(done|del)\s+(\d+)$/)){const i=TMAP[+m[2]-1];if(i==null||!S.tasks[i])return out("no such task");if(m[1]==="done")S.tasks[i].x=true;else{(S.gone=S.gone||[]).push({k:"t:"+tk(S.tasks[i]),at:Date.now()});S.tasks.splice(i,1)}save();renderTasks();return out("ok")}
 const [c,...r]=v.split(" "),a=r.join(" ");
 if(SE[c]&&a)return void(location.href=SE[c]+encodeURIComponent(a));
 if(/^https?:\/\/\S+$/.test(v))return void(location.href=v);
@@ -226,7 +226,7 @@ $("ss").onclick=()=>{S.name=$("sn").value||"Swag";S.buffer=+$("sb").value||0;S.t
 const b64=u=>btoa(String.fromCharCode(...u)),ub=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function kd(pw,salt){const m=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"]);return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:200000,hash:"SHA-256"},m,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])}
 $("se").onclick=async()=>{const pw=$("pw").value;if(!pw)return out("enter a passphrase first");try{const s=crypto.getRandomValues(new Uint8Array(16)),i=crypto.getRandomValues(new Uint8Array(12)),c=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv:i},await kd(pw,s),new TextEncoder().encode(JSON.stringify(S))));
-const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({v:1,s:b64(s),i:b64(i),c:b64(c)})],{type:"application/json"}));a.download="nightshift-"+today()+".json";a.click();out("exported")}catch(e){out("export failed")}};
+const txt=JSON.stringify({v:1,s:b64(s),i:b64(i),c:b64(c)});if(window.NSAndroid){NSAndroid.save("nightshift-"+today()+".json",txt)}else{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"application/json"}));a.download="nightshift-"+today()+".json";a.click()}out("exported")}catch(e){out("export failed")}};
 $("si").onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text()),d=await crypto.subtle.decrypt({name:"AES-GCM",iv:ub(j.i)},await kd($("pw").value,ub(j.s)),ub(j.c));S=Object.assign({},DEF,JSON.parse(new TextDecoder().decode(d)));save();location.reload()}catch(x){out("import failed: wrong passphrase or bad file")}};
 /* boot + doctor */
 function checks(){let st="writable";try{localStorage.setItem("t","1");localStorage.removeItem("t")}catch(e){st="BLOCKED"}
@@ -237,12 +237,12 @@ const h=new Date().getHours(),msg=(h<5?"Still up":h<12?"Good morning":h<17?"Good
 let gi=0;(function ty(){$("greet").textContent=msg.slice(0,++gi);if(gi<msg.length)setTimeout(ty,45)})();
 renderLinks();renderTasks();tick();setInterval(tick,1000);
 function intro(){const e=$("intro");e.hidden=false;e.className="";document.body.classList.remove("rev");let d=0;const end=()=>{if(d)return;d=1;e.classList.add("go");document.body.classList.add("rev");setTimeout(()=>e.hidden=true,1000)};setTimeout(end,2300);e.onclick=end;addEventListener("keydown",ev=>{if(ev.key==="Escape")end()},{once:true})}
-try{if(window.browser&&browser.runtime&&browser.runtime.id){browser.runtime.sendMessage("launch").then(r=>{if(r)intro()},()=>{})}else if(Date.now()-(+localStorage.getItem("ns:boot")||0)>36e5){localStorage.setItem("ns:boot",Date.now());boot()}}catch(e){}
+try{if(/NightshiftApp/.test(navigator.userAgent)){intro()}else if(window.browser&&browser.runtime&&browser.runtime.id){browser.runtime.sendMessage("launch").then(r=>{if(r)intro()},()=>{})}else if(Date.now()-(+localStorage.getItem("ns:boot")||0)>36e5){localStorage.setItem("ns:boot",Date.now());boot()}}catch(e){}
 $("sim").onclick=()=>$("si").click();$("sc").onclick=()=>{$("setup").hidden=true};
 /* rain */
 const cv=$("rain"),cx=cv.getContext("2d"),gl="アイウエオカキクケコサシスセソ01<>/{}",sz=16;let dr;
 function rs(){cv.width=innerWidth;cv.height=innerHeight;dr=Array.from({length:Math.ceil(cv.width/sz)},()=>Math.random()*-50)}rs();addEventListener("resize",rs);
-if(!matchMedia("(prefers-reduced-motion: reduce)").matches)setInterval(()=>{if(document.body.classList.contains("st"))return;cx.fillStyle="rgba(13,10,31,.12)";cx.fillRect(0,0,cv.width,cv.height);cx.font=sz+"px monospace";
+if(!matchMedia("(prefers-reduced-motion: reduce)").matches)setInterval(()=>{if(document.hidden||document.body.classList.contains("st"))return;cx.fillStyle="rgba(13,10,31,.12)";cx.fillRect(0,0,cv.width,cv.height);cx.font=sz+"px monospace";
 dr.forEach((y,c)=>{cx.fillStyle=c%3?"#8b5cf6":"#ff4fa3";cx.fillText(gl[Math.random()*gl.length|0],c*sz,y*sz);dr[c]=y*sz>cv.height&&Math.random()>.975?0:y+1})},60);
 
 /* expandable panels */
@@ -250,6 +250,15 @@ function mxClose(){document.querySelectorAll(".box.max").forEach(b=>b.classList.
 document.querySelectorAll(".g .box h2").forEach(h=>h.onclick=()=>{const b=h.parentNode,on=!b.classList.contains("max");mxClose();if(on){b.classList.add("max");document.body.classList.add("mx")}});
 $("veil").onclick=mxClose;$("sc").onclick=mxClose;
 
+/* merge: used when this device and GitHub both changed since the last sync */
+const tk=t=>(t.t||"").toLowerCase()+"|"+(t.h==null?"":t.h),dk=d=>(d.n||"").toLowerCase()+"|"+d.t;
+function mergeState(L,R){const lt=(L.mod||0)>=(R.mod||0),base=lt?L:R,oth=lt?R:L,M=Object.assign({},DEF,oth,base),now=Date.now(),
+gone=[...(L.gone||[]),...(R.gone||[])].filter(g=>now-g.at<2592e6),gm={};gone.forEach(g=>{gm[g.k]=Math.max(gm[g.k]||0,g.at)});
+const live=(k,it)=>!(gm[k]&&gm[k]>(it.at||0)),tasks=[],seen={},dls=[],sd={};
+[...(L.tasks||[]),...(R.tasks||[])].forEach(t=>{const k=tk(t);if(!live("t:"+k,t))return;if(seen[k]!=null){if(t.x)tasks[seen[k]].x=true;return}seen[k]=tasks.length;tasks.push(Object.assign({},t))});
+[...(L.dls||[]),...(R.dls||[])].forEach(d=>{const k=dk(d);if(!live("d:"+k,d)||sd[k])return;sd[k]=1;dls.push(Object.assign({},d))});
+M.tasks=tasks;M.dls=dls;M.gone=gone;return M}
+window.nsBack=()=>{if(document.body.classList.contains("mx")){mxClose();return true}return false};
 /* GitHub sync: one encrypted file in a private repo */
 function cfg(){try{return JSON.parse(localStorage.getItem("ns:sync")||"null")}catch(e){return null}}function setCfg(c){localStorage.setItem("ns:sync",JSON.stringify(c))}
 var nsBusy=0,nsT=0,nsAgain=0,nsRt=0,nsDelay=15000,nsSt="";
@@ -265,14 +274,18 @@ let remote=null,sha=null;
 if(r.s===404){const rr=await ghReq(c,"GET","");if(rr.s===404)return say("sync: repo not found, or the token cannot see it");if(rr.s===401)return say("sync: GitHub rejected the token")}
 else if(r.s===200){sha=r.j.sha;remote=JSON.parse(atob(r.j.content.replace(/\s/g,"")))}
 else return say("sync: GitHub error "+r.s);
-const pull=async()=>{try{const d=await crypto.subtle.decrypt({name:"AES-GCM",iv:ub(remote.i)},await kd(c.pw,ub(remote.s)),ub(remote.c));const n=Object.assign({},DEF,JSON.parse(new TextDecoder().decode(d)));n.mod=remote.m||n.mod||0;try{localStorage.setItem(KEY+":bak",localStorage.getItem(KEY)||"")}catch(e){}localStorage.setItem(KEY,JSON.stringify(n));setCfg(Object.assign(c,{ok:1}));location.reload()}catch(e){say("sync: wrong passphrase for the copy on GitHub")}};
+const dec=async()=>JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:ub(remote.i)},await kd(c.pw,ub(remote.s)),ub(remote.c))));
+const pull=async()=>{try{const d=await crypto.subtle.decrypt({name:"AES-GCM",iv:ub(remote.i)},await kd(c.pw,ub(remote.s)),ub(remote.c));const n=Object.assign({},DEF,JSON.parse(new TextDecoder().decode(d)));n.mod=remote.m||n.mod||0;n.sb=n.mod;try{localStorage.setItem(KEY+":bak",localStorage.getItem(KEY)||"")}catch(e){}localStorage.setItem(KEY,JSON.stringify(n));setCfg(Object.assign(c,{ok:1}));location.reload()}catch(e){say("sync: wrong passphrase for the copy on GitHub")}};
 const push=async()=>{const s=crypto.getRandomValues(new Uint8Array(16)),i=crypto.getRandomValues(new Uint8Array(12)),ct=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv:i},await kd(c.pw,s),new TextEncoder().encode(JSON.stringify(S))));
 const body={message:"sync",content:btoa(JSON.stringify({v:1,m:S.mod||0,s:b64(s),i:b64(i),c:b64(ct)}))};if(sha)body.sha=sha;
-const w=await ghReq(c,"PUT",P,body);if(w.s===200||w.s===201){setCfg(Object.assign(c,{ok:1}));say("sync: saved to GitHub")}else if(w.s===409||w.s===422)say("sync: changed elsewhere, run :sync again");else if(w.s===403||w.s===404)say("sync: token needs Contents read and write on that repo");else say("sync: GitHub error "+w.s)};
+const w=await ghReq(c,"PUT",P,body);if(w.s===200||w.s===201){setCfg(Object.assign(c,{ok:1}));S.sb=S.mod||0;save(1);say("sync: saved to GitHub");return true}else if(w.s===409||w.s===422)say("sync: changed elsewhere, run :sync again");else if(w.s===403||w.s===404)say("sync: token needs Contents read and write on that repo");else say("sync: GitHub error "+w.s)};
 if(!remote)return await push();
 if(!c.ok){if(!manual)return;if(confirm("GitHub already has NIGHTSHIFT data. Replace this device's data with it?"))return await pull();return say("sync: cancelled, nothing changed")}
-const lm=S.mod||0,rm=remote.m||0;
-if(rm>lm)return await pull();if(lm>rm)return await push();say("sync: already up to date")}
+const lm=S.mod||0,rm=remote.m||0,sb=S.sb;
+if(lm===rm){S.sb=rm;save(1);return say("sync: already up to date")}
+if(sb!=null&&lm>sb&&rm>sb){let R;try{R=Object.assign({},DEF,await dec())}catch(e){return say("sync: wrong passphrase for the copy on GitHub")}R.mod=rm;const M=mergeState(S,R);M.mod=Date.now();Object.assign(S,M);save(1);
+const ok=await push();if(ok){say("sync: merged both devices and saved");setTimeout(()=>location.reload(),400)}return}
+if(rm>lm)return await pull();return await push()}
 catch(e){say("sync: failed ("+(navigator.onLine?"check repo and token":"offline")+")")}finally{nsBusy=0;if(nsAgain){nsAgain=0;setTimeout(()=>nsSync(false),300)}}}
 const _os=openSetup;openSetup=function(){_os();const c=cfg()||{};$("gr").value=c.repo||"";$("gt").value=c.token||"";$("pw").value=c.pw||$("pw").value};
 $("sy").onclick=()=>{const c=cfg()||{};const n={repo:$("gr").value.trim(),token:$("gt").value.trim(),pw:$("pw").value,ok:(c.repo===$("gr").value.trim()?c.ok:0)};setCfg(n);nsSync(true)};
